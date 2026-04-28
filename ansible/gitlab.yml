@@ -1,0 +1,69 @@
+# ansible/gitlab.yml
+- name: Setup GitLab with Docker Compose
+  hosts:
+    - server
+  gather_facts: true
+  become: true
+  vars:
+    gitlabVersion: "17.9.2-ce.0"
+    gitlabHome: "/srv/gitlab"
+    gitlabHostname: "gitlab.example.com"
+    gitlabSshPort: 2222
+
+  tasks:
+    - name: Create GitLab directories
+      file:
+        path: "{{ gitlabHome }}/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - config
+        - logs
+        - data
+
+    - name: Create docker-compose.yml
+      copy:
+        dest: "{{ gitlabHome }}/docker-compose.yml"
+        mode: "0644"
+        content: |
+          services:
+            gitlab:
+              image: gitlab/gitlab-ce:{{ gitlabVersion }}
+              container_name: gitlab
+              hostname: {{ gitlabHostname }}
+              restart: always
+
+              shm_size: "256m"
+
+              ports:
+                - "80:80"
+                - "443:443"
+                - "{{ gitlabSshPort }}:22"
+
+              environment:
+                GITLAB_OMNIBUS_CONFIG: |
+                  external_url 'http://{{ gitlabHostname }}'
+                  gitlab_rails['gitlab_shell_ssh_port'] = {{ gitlabSshPort }}
+
+              volumes:
+                - {{ gitlabHome }}/config:/etc/gitlab
+                - {{ gitlabHome }}/logs:/var/log/gitlab
+                - {{ gitlabHome }}/data:/var/opt/gitlab
+
+    - name: Start GitLab
+      community.docker.docker_compose_v2:
+        project_src: "{{ gitlabHome }}"
+        state: present
+        pull: always
+        recreate: auto
+
+    - name: Wait for GitLab login page
+      uri:
+        url: "http://{{ inventory_hostname }}/users/sign_in"
+        method: GET
+        return_content: false
+        status_code: [200, 302]
+      register: result
+      retries: 60
+      delay: 10
+      until: result.status in [200, 302]
