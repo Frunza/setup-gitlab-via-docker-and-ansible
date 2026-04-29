@@ -276,7 +276,14 @@ The first task creates common `GitLab` directories. More about this and setting 
 The second task creates the *docker-compose.yml* files, which contains your `GitLab` configuration. You will probably have to change the hostname, which is used as a variable. You should also change the `GitLab` version. If you are following this at home and you use MacOS, you must add *platform: linux/amd64* to the configuration, so you can put it below *container_name: gitlab*, for example.
 The third task starts `GitLab`, and the last one waits for it to start. Note that here we test against the IP of the virtual machine, in case the hostmane is not set up via a read DNS. Depending on your environment this might take longer, even around 10 minutes.
 
-##  Considerations
+## Trying things out
+
+Now you can access `GitLab` in your browser at *http://gitlab.example.com*. This will open the login page. To find out the password of the *root* user you can go inside the virtual machine where `GitLab` is running and call:
+```sh
+sudo docker exec -it gitlab cat /etc/gitlab/initial_root_password
+```
+
+## Considerations
 
 If you are just testing this, and there is no real domain as declared in the `GitLab` hostname, you can add a host locally and point it to the IP of the virtual machine:
 ```sh
