@@ -57,7 +57,7 @@ services:
     entrypoint: ["sh", "-c"]
     command: ["sh runAnsible.sh"]
 ```
-The service is called *main*, and it runs a script for `Ansible`. We also have an environment variables with the SSH key needed to connect to the virtual machines, used by `Ansible`.
+The service is called *main*, and it runs a script for `Ansible`.
 
 The *runAnsible.sh* script just runs our `Ansible` playbooks:
 ```sh
